@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blinkit Sales Analysis | Interactive Report</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root{--ink:#17233b;--muted:#64748b;--paper:#f4f7fb;--line:#dce4ee;--teal:#0f9d91;--blue:#4169a8;--gold:#e6a23c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#101d35;color:#fff;padding:12px 4vw;display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:0 3px 15px #14213a22}
+header strong{letter-spacing:.04em}header small{color:#b9c8dc}nav{display:flex;gap:6px;flex-wrap:wrap}nav a{color:#dce8f5;text-decoration:none;font-size:12px;padding:5px 8px;border-radius:6px}nav a:hover{background:#29415f}
+main{max-width:1120px;margin:26px auto;padding:0 20px}.page{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px 40px;margin:0 0 26px;min-height:880px;box-shadow:0 8px 30px #1c34500a;scroll-margin-top:88px;position:relative}
+.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:11px}h1{font-size:42px;line-height:1.12;margin:12px 0}h2{font-size:28px;margin:8px 0 18px}h3{font-size:17px;margin:18px 0 8px}p{color:#42516a}.sub{font-size:18px;color:#64748b;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.kpi{background:#f6fafc;border:1px solid var(--line);border-radius:12px;padding:16px}.kpi b{display:block;font-size:25px;color:#142b4b}.kpi span{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.panel{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}.chart{width:100%;height:390px}.note{border-left:4px solid var(--teal);background:#effaf8;padding:12px 16px;border-radius:0 8px 8px 0;color:#31515b;margin:16px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f2f6fa}
+pre{background:#101d35;color:#e6eef8;border-radius:10px;padding:16px;overflow:auto;font-size:12px;line-height:1.55}code{font-family:Consolas,monospace}.tag{display:inline-block;padding:4px 9px;background:#e8f6f4;color:#08786e;border-radius:20px;font-size:11px;font-weight:700;margin:3px}
+.footer{position:absolute;bottom:18px;left:40px;right:40px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;color:#8a98aa;font-size:11px}
+.bar{height:8px;background:#e8eef5;border-radius:8px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--teal)}
+@media(max-width:760px){header{position:relative;display:block}nav{margin-top:8px}.page{padding:24px 18px;min-height:auto}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}h1{font-size:32px}.chart{height:320px}.footer{position:static;margin-top:40px}}
+@media print{header{position:static}body{background:#fff}.page{page-break-after:always;box-shadow:none;min-height:0;border:0}nav{display:none}}
+</style></head><body>
+<header><div><strong>BLINKIT · DATA ANALYSIS</strong><br><small>Interactive project report · Python / Pandas / Matplotlib / Seaborn</small></div><nav><a href="#p1"><span>01</span>Executive overview</a><a href="#p2"><span>02</span>Dataset & preparation</a><a href="#p3"><span>03</span>KPIs & product mix</a><a href="#p4"><span>04</span>Item category performance</a><a href="#p5"><span>05</span>Outlet tier comparison</a><a href="#p6"><span>06</span>Outlet profile</a><a href="#p7"><span>07</span>Conclusions & reproducibility</a></nav></header>
+<main>
+<section class="page" id="p1"><div class="eyebrow">01 / Executive overview</div><h1>Blinkit Sales<br>Analysis</h1><p class="sub">An exploratory analysis of item-level sales and outlet characteristics, using the supplied Blinkit dataset and the accompanying Jupyter Notebook.</p>
+<div style="margin:22px 0"><span class="tag">Exploratory data analysis</span><span class="tag">Retail analytics</span><span class="tag">Python</span><span class="tag">8,523 records</span></div>
+<div class="grid">
+<div class="kpi"><b>8,523</b><span>Records analysed</span></div>
+<div class="kpi"><b>1,201,681.48</b><span>Total sales (dataset units)</span></div>
+<div class="kpi"><b>140.99</b><span>Average sales per record</span></div>
+<div class="kpi"><b>3.97 / 5</b><span>Average item rating</span></div></div>
+<h2>Problem statement</h2><p>Retail sales data contains information about products, fat-content classifications, outlet types, outlet sizes, location tiers and establishment years. The objective of this project is to summarise sales performance and explore how it varies across these product and outlet dimensions.</p>
+<div class="two"><div class="panel"><h3>Questions explored</h3><ul><li>What is the overall sales and rating profile?</li><li>How do low-fat and regular items contribute to sales?</li><li>Which item categories generate the highest sales?</li><li>How do outlet location tiers, sizes and establishment years compare?</li></ul></div><div class="panel"><h3>Analytical workflow</h3><ol><li>Load and inspect the CSV dataset</li><li>Review structure and data types</li><li>Standardise fat-content labels</li><li>Calculate KPIs and grouped sales</li><li>Build charts and interpret patterns</li></ol></div></div>
+<div class="note"><b>Scope note:</b> This is a descriptive analysis of the supplied dataset. It identifies associations and sales patterns; it does not establish causal drivers or forecast future sales.</div>
+<div class="footer"><span>Source: blinkit_data.csv + supplied notebook</span><span>Page 1 of 7</span></div></section>
+
+<section class="page" id="p2"><div class="eyebrow">02 / Dataset & preparation</div><h2>Dataset overview</h2><p>The CSV contains <b>8,523 rows and 12 columns</b>. Each row represents an item record associated with an outlet and includes product, outlet and sales attributes.</p>
+<table><tr><th>Field</th><th>Meaning in analysis</th><th>Type</th></tr>
+<tr><td>Item Identifier</td><td>Product-level identifier</td><td>Text</td></tr><tr><td>Item Fat Content</td><td>Fat-content classification</td><td>Text</td></tr><tr><td>Item Type</td><td>Product category</td><td>Text</td></tr><tr><td>Outlet Identifier</td><td>Outlet identifier</td><td>Text</td></tr><tr><td>Outlet Establishment Year</td><td>Outlet establishment year</td><td>Integer</td></tr><tr><td>Outlet Location Type</td><td>Tier 1 / Tier 2 / Tier 3</td><td>Text</td></tr><tr><td>Outlet Size / Outlet Type</td><td>Outlet profile</td><td>Text</td></tr><tr><td>Item Visibility / Item Weight</td><td>Item attributes</td><td>Numeric</td></tr><tr><td>Sales / Rating</td><td>Performance measures</td><td>Numeric</td></tr></table>
+<div class="two"><div class="panel"><h3>Data quality checks</h3><div class="kpi"><b>1,463</b><span>Missing Item Weight values (17.2%)</span></div><p>All other columns have no missing values in the provided CSV. The notebook does not impute missing weights, so this report leaves them unchanged.</p></div><div class="panel"><h3>Preparation performed</h3><p>The notebook standardises inconsistent values in <code>Item Fat Content</code>:</p><ul><li><code>LF</code> → <code>Low Fat</code></li><li><code>low fat</code> → <code>Low Fat</code></li><li><code>reg</code> → <code>Regular</code></li></ul><p>After this replacement, the column contains two categories: Low Fat (5,517) and Regular (3,006).</p></div></div>
+<h3>Core loading and inspection code</h3><pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv(&quot;blinkit_data.csv&quot;)
+print(&quot;Shape:&quot;, df.shape)
+print(df.head())
+print(df.dtypes)</code></pre>
+<div class="note"><b>Reproducibility:</b> Keep <code>blinkit_data.csv</code> in the same working directory as the notebook, or update the file path in <code>pd.read_csv()</code>.</div>
+<div class="footer"><span>Data preparation</span><span>Page 2 of 7</span></div></section>
+
+<section class="page" id="p3"><div class="eyebrow">03 / KPIs & product mix</div><h2>Performance at a glance</h2><div class="grid">
+<div class="kpi"><b>1,201,681.48</b><span>Total sales</span></div><div class="kpi"><b>140.99</b><span>Average sales / record</span></div><div class="kpi"><b>8,523</b><span>Item records counted</span></div><div class="kpi"><b>3.97</b><span>Average rating</span></div></div>
+<p>These KPIs follow the notebook's calculations: sales are summed, averaged and counted, while ratings are averaged across records.</p>
+<div class="two"><div class="panel"><h3>Sales by item fat content</h3><div id="fatChart" class="chart"></div></div><div class="panel"><h3>Share of total sales</h3><table><tr><th>Fat content</th><th>Sales</th><th>Share</th></tr><tr><td>Low Fat</td><td>776,319.68</td><td>64.6%</td></tr><tr><td>Regular</td><td>425,361.80</td><td>35.4%</td></tr></table><div class="note">Low Fat items contribute <b>64.6%</b> of recorded sales, compared with <b>35.4%</b> for Regular items.</div></div></div>
+<h3>KPI calculation code</h3><pre><code>total_sales = df[&quot;Sales&quot;].sum()
+average_sales = df[&quot;Sales&quot;].mean()
+no_of_items_sold = df[&quot;Sales&quot;].count()
+avg_ratings = df[&quot;Rating&quot;].mean()
+
+print(f&quot;Total Sales: {total_sales:,.2f}&quot;)
+print(f&quot;Average Sales: {average_sales:,.2f}&quot;)
+print(f&quot;Number of items: {no_of_items_sold:,}&quot;)
+print(f&quot;Average rating: {avg_ratings:.2f}&quot;)</code></pre>
+<div class="footer"><span>Overall performance and product mix</span><span>Page 3 of 7</span></div></section>
+
+<section class="page" id="p4"><div class="eyebrow">04 / Item category performance</div><h2>Which categories contribute most?</h2><p>Sales are grouped by <code>Item Type</code> and sorted from highest to lowest. The chart is interactive: hover to inspect values, zoom, or use the legend and toolbar.</p><div class="panel"><div id="typeChart" class="chart" style="height:480px"></div></div>
+<table><tr><th>Rank</th><th>Item category</th><th>Total sales</th></tr><tr><td>1</td><td>Fruits and Vegetables</td><td>178,124.08</td></tr><tr><td>2</td><td>Snack Foods</td><td>175,433.92</td></tr><tr><td>3</td><td>Household</td><td>135,976.53</td></tr><tr><td>4</td><td>Frozen Foods</td><td>118,558.88</td></tr><tr><td>5</td><td>Dairy</td><td>101,276.46</td></tr><tr><td>6</td><td>Canned</td><td>90,706.73</td></tr><tr><td>7</td><td>Baking Goods</td><td>81,894.74</td></tr><tr><td>8</td><td>Health and Hygiene</td><td>68,025.84</td></tr><tr><td>9</td><td>Meat</td><td>59,449.86</td></tr><tr><td>10</td><td>Soft Drinks</td><td>58,514.17</td></tr><tr><td>11</td><td>Breads</td><td>35,379.12</td></tr><tr><td>12</td><td>Hard Drinks</td><td>29,334.68</td></tr><tr><td>13</td><td>Others</td><td>22,451.89</td></tr><tr><td>14</td><td>Starchy Foods</td><td>21,880.03</td></tr><tr><td>15</td><td>Breakfast</td><td>15,596.70</td></tr><tr><td>16</td><td>Seafood</td><td>9,077.87</td></tr></table>
+<div class="note"><b>Finding:</b> Fruits and Vegetables is the leading category at 178,124.08, narrowly followed by Snack Foods at 175,433.92. Household is third. The leading two categories are close in sales value.</div>
+<h3>Notebook chart code</h3><pre><code>sales_by_type = (
+    df.groupby(&quot;Item Type&quot;)[&quot;Sales&quot;]
+      .sum()
+      .sort_values(ascending=False)
+)
+
+plt.figure(figsize=(10, 6))
+bars = plt.bar(sales_by_type.index, sales_by_type.values)
+plt.xticks(rotation=90)
+plt.xlabel(&quot;Item Type&quot;)
+plt.ylabel(&quot;Total Sales&quot;)
+plt.title(&quot;Total Sales by Item Type&quot;)
+plt.tight_layout()
+plt.show()</code></pre>
+<div class="footer"><span>Category-level sales analysis</span><span>Page 4 of 7</span></div></section>
+
+<section class="page" id="p5"><div class="eyebrow">05 / Outlet tier comparison</div><h2>Sales across outlet location tiers</h2><p>The notebook compares total sales across Tier 1, Tier 2 and Tier 3 locations, and also breaks each tier down by item fat content.</p>
+<div class="two"><div class="panel"><h3>Total sales by location tier</h3><div id="locChart" class="chart"></div></div><div class="panel"><h3>Fat content by location tier</h3><div id="tierFatChart" class="chart"></div></div></div>
+<table><tr><th>Location tier</th><th>Total sales</th><th>Low Fat</th><th>Regular</th></tr><tr><td>Tier 3</td><td>472,133.03</td><td>306,806.99</td><td>165,326.03</td></tr><tr><td>Tier 2</td><td>393,150.64</td><td>254,464.77</td><td>138,685.87</td></tr><tr><td>Tier 1</td><td>336,397.81</td><td>215,047.91</td><td>121,349.90</td></tr></table>
+<div class="note"><b>Finding:</b> Tier 3 records the highest total sales (472,133.03), followed by Tier 2 and Tier 1. Low Fat sales exceed Regular sales within every tier.</div>
+<h3>Grouping logic used in the notebook</h3><pre><code>grouped = df.groupby(
+    ["Outlet Location Type", "Item Fat Content"]
+)["Sales"].sum().unstack()
+
+grouped = grouped[["Regular", "Low Fat"]]
+grouped.plot(kind="bar", figsize=(8, 5),
+             title="Outlet Tier by Item Content")</code></pre>
+<div class="footer"><span>Outlet location and product mix</span><span>Page 5 of 7</span></div></section>
+
+<section class="page" id="p6"><div class="eyebrow">06 / Outlet profile</div><h2>Establishment year & outlet size</h2><p>Two further views explore how recorded sales are distributed across outlet establishment years and outlet size groups.</p>
+<div class="two"><div class="panel"><h3>Sales by establishment year</h3><div id="yearChart" class="chart"></div></div><div class="panel"><h3>Sales by outlet size</h3><div id="sizeChart" class="chart"></div></div></div>
+<div class="two"><div class="panel"><h3>Establishment-year observation</h3><p>The highest aggregated value is associated with outlets established in <b>1998</b> (204,522.26). The remaining years are comparatively clustered, with 2011 notably lower (78,131.56).</p></div><div class="panel"><h3>Outlet-size observation</h3><p>Medium outlets contribute the largest sales total (507,895.73), followed by Small (444,794.17) and High (248,991.58) outlets.</p></div></div>
+<div class="note"><b>Interpretation caution:</b> These are sums of sales by group, not like-for-like outlet productivity. The notebook does not normalise by outlet count, trading period, or store-level exposure.</div>
+<h3>Notebook aggregation examples</h3><pre><code>sales_by_year = (
+    df.groupby("Outlet Establishment Year")["Sales"]
+      .sum().sort_index()
+)
+
+sales_by_size = df.groupby("Outlet Size")["Sales"].sum()</code></pre>
+<div class="footer"><span>Outlet profile analysis</span><span>Page 6 of 7</span></div></section>
+
+<section class="page" id="p7"><div class="eyebrow">07 / Conclusions & reproducibility</div><h2>What the analysis indicates</h2>
+<ol><li><b>Overall performance:</b> The dataset contains 8,523 records with total sales of 1,201,681.48, average sales of 140.99 per record and average rating of 3.97.</li><li><b>Fat-content mix:</b> Low Fat contributes 64.6% of total sales after label standardisation.</li><li><b>Category leaders:</b> Fruits and Vegetables and Snack Foods are the top two categories by sales.</li><li><b>Location tiers:</b> Tier 3 contributes the largest total sales among the three location tiers.</li><li><b>Outlet profile:</b> Medium outlets lead by total sales; 1998 is the largest establishment-year group in this dataset.</li></ol>
+<h3>Limitations & next steps</h3><ul><li>There are 1,463 missing Item Weight values (17.2%); the notebook does not impute them.</li><li>The notebook is descriptive and does not test statistical significance or causal relationships.</li><li>Sales units/currency are not explicitly defined in the supplied notebook; therefore, this report labels values as dataset sales units.</li><li>Further work could compare sales per outlet, sales by outlet type, item visibility versus sales, and ratings by category, with appropriate normalisation.</li></ul>
+<h3>Reproducibility: key data-cleaning code</h3><pre><code># Standardise inconsistent labels in Item Fat Content
+df[&quot;Item Fat Content&quot;] = df[&quot;Item Fat Content&quot;].replace({
+    &quot;LF&quot;: &quot;Low Fat&quot;,
+    &quot;low fat&quot;: &quot;Low Fat&quot;,
+    &quot;reg&quot;: &quot;Regular&quot;
+})
+
+total_sales = df[&quot;Sales&quot;].sum()
+average_sales = df[&quot;Sales&quot;].mean()
+no_of_items_sold = df[&quot;Sales&quot;].count()
+avg_ratings = df[&quot;Rating&quot;].mean()
+
+print(f&quot;Total Sales: {total_sales:,.2f}&quot;)
+print(f&quot;Average Sales: {average_sales:,.2f}&quot;)
+print(f&quot;Number of items: {no_of_items_sold:,}&quot;)
+print(f&quot;Average rating: {avg_ratings:.2f}&quot;)</code></pre>
+<h3>Tools and libraries</h3><p><span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">Matplotlib</span><span class="tag">Seaborn</span><span class="tag">Plotly (report interactivity)</span></p>
+<div class="note"><b>Repository suggestion:</b> Add this report as <code>reports/blinkit_analysis_report.html</code>, retain the notebook and CSV, and link the report from the repository README. The charts in this report are interactive and use Plotly from a CDN, so an internet connection is required to load the chart library.</div>
+<div class="footer"><span>Prepared from the uploaded notebook and dataset</span><span>Page 7 of 7</span></div></section>
+</main>
+<script>
+const C={"fat": {"labels": ["Low Fat", "Regular"], "values": [776319.68, 425361.8]}, "types": {"labels": ["Fruits and Vegetables", "Snack Foods", "Household", "Frozen Foods", "Dairy", "Canned", "Baking Goods", "Health and Hygiene", "Meat", "Soft Drinks", "Breads", "Hard Drinks", "Others", "Starchy Foods", "Breakfast", "Seafood"], "values": [178124.08, 175433.92, 135976.53, 118558.88, 101276.46, 90706.73, 81894.74, 68025.84, 59449.86, 58514.17, 35379.12, 29334.68, 22451.89, 21880.03, 15596.7, 9077.87]}, "tierfat": {"labels": ["Tier 1", "Tier 2", "Tier 3"], "low": [215047.91, 254464.77, 306806.99], "regular": [121349.9, 138685.87, 165326.03]}, "year": {"labels": ["1998", "2000", "2010", "2011", "2012", "2015", "2017", "2020", "2022"], "values": [204522.26, 131809.02, 132113.37, 78131.56, 130476.86, 130942.78, 133103.91, 129103.96, 131477.77]}, "size": {"labels": ["Medium", "Small", "High"], "values": [507895.73, 444794.17, 248991.58]}, "location": {"labels": ["Tier 3", "Tier 2", "Tier 1"], "values": [472133.03, 393150.64, 336397.81]}};
+const layoutBase={paper_bgcolor:'white',plot_bgcolor:'white',font:{family:'Segoe UI,Arial',color:'#24344d'},margin:{l:55,r:20,t:30,b:60},legend:{orientation:'h',y:-0.2}};
+function pie(id,obj){Plotly.newPlot(id,[{type:'pie',labels:obj.labels,values:obj.values,hole:.42,textinfo:'label+percent',hovertemplate:'%{label}<br>Sales: %{value:,.2f}<extra></extra>'}],{...layoutBase,showlegend:true},{responsive:true,displaylogo:false})}
+function bar(id,labels,values,horizontal=false){Plotly.newPlot(id,[{type:'bar',x:horizontal?values:labels,y:horizontal?labels:values,orientation:horizontal?'h':'v',marker:{color:'#15988e'},hovertemplate:horizontal?'%{y}<br>Sales: %{x:,.2f}<extra></extra>':'%{x}<br>Sales: %{y:,.2f}<extra></extra>'}],{...layoutBase,xaxis:{title:horizontal?'Total sales':''},yaxis:{title:horizontal?'':'Total sales'},margin:{l:horizontal?125:55,r:20,t:25,b:horizontal?45:90}},{responsive:true,displaylogo:false})}
+pie('fatChart',C.fat);
+bar('typeChart',C.types.labels,C.types.values);
+bar('locChart',C.location.labels,C.location.values,true);
+Plotly.newPlot('tierFatChart',[
+{type:'bar',name:'Low Fat',x:C.tierfat.labels,y:C.tierfat.low,marker:{color:'#15988e'},hovertemplate:'%{x}<br>Low Fat: %{y:,.2f}<extra></extra>'},
+{type:'bar',name:'Regular',x:C.tierfat.labels,y:C.tierfat.regular,marker:{color:'#e6a23c'},hovertemplate:'%{x}<br>Regular: %{y:,.2f}<extra></extra>'}
+],{...layoutBase,barmode:'group',yaxis:{title:'Total sales'}},{responsive:true,displaylogo:false});
+Plotly.newPlot('yearChart',[{type:'scatter',mode:'lines+markers',x:C.year.labels,y:C.year.values,line:{color:'#4169a8',width:3},marker:{size:8},hovertemplate:'Year: %{x}<br>Sales: %{y:,.2f}<extra></extra>'}],{...layoutBase,xaxis:{title:'Establishment year'},yaxis:{title:'Total sales'}},{responsive:true,displaylogo:false});
+pie('sizeChart',C.size);
+</script></body></html>
